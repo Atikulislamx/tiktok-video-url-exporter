@@ -1,0 +1,1 @@
+{"action":{"default_popup":"popup.html","default_title":"TikTok Video URL Exporter"},"description":"Enter a TikTok username, collect every video URL from the profile, and export the list as a PDF.","host_permissions":["https://www.tiktok.com/*"],"manifest_version":3,"name":"TikTok Video URL Exporter","permissions":["activeTab","scripting","tabs"],"version":"1.0.0"}

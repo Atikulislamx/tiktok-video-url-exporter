@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>TikTok Video URL Exporter</title>
+<link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <h1>TikTok Video URL Exporter</h1>
+  <p class="sub">Enter a TikTok username. The profile opens in a new tab, the extension scrolls through it, collects every video URL, and downloads a PDF list.</p>
+  <label for="username">TikTok username</label>
+  <div class="row">
+    <span class="at">@</span>
+    <input id="username" type="text" placeholder="masfi82" autocomplete="off" spellcheck="false">
+  </div>
+  <button id="start">Collect video URLs &amp; export PDF</button>
+  <p id="status" class="status"></p>
+  <p class="note">Keep the profile tab open while it scrolls. For profiles with thousands of videos this can take several minutes. You can stop early from the panel on the page and still export what was found.</p>
+  <footer>Developed by <a href="https://atikulislam.me" target="_blank" rel="noopener">Atikul Islam Rabbi</a></footer>
+  <script src="popup.js"></script>
+</body>
+</html>

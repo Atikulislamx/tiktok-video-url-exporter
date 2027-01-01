@@ -53,7 +53,7 @@
     let lastHeight = 0;
     collect();
     while (!stopped && idleRounds < 10) {
-      window.scrollTo(0, document.documentElement.scrollHeight);
+      window.scrollBy(0, Math.max(600, window.innerHeight * 0.9));
       await sleep(1400);
       const added = collect();
       const height = document.documentElement.scrollHeight;
@@ -81,20 +81,47 @@
       return;
     }
     statusEl.textContent = "Building PDF with " + urls.length + " URLs…";
-    const blob = buildPdf(username, urls);
+    const pdf = buildPdf(username, urls);
+    const filename = "tiktok_" + username + "_video_urls.pdf";
+    downloadPdf(pdf, filename, urls.length);
+    panel.querySelector("#ttve-stop").textContent = "Close";
+    panel.querySelector("#ttve-stop").onclick = () => panel.remove();
+    window.__tiktokUrlExporterRunning = false;
+  }
+
+
+  function downloadPdf(pdf, filename, count) {
+    const done = (message) => { statusEl.textContent = message; };
+    try {
+      const base64 = btoa(pdf);
+      chrome.runtime.sendMessage(
+        { type: "ttve-download-pdf", filename: filename, base64: base64 },
+        (response) => {
+          if (chrome.runtime.lastError || !response || !response.ok) {
+            fallbackDownload(pdf, filename);
+            done("Done — PDF downloaded with " + count + " video URLs.");
+          } else {
+            done("Done — PDF downloaded with " + count + " video URLs. Check your Downloads folder.");
+          }
+        }
+      );
+    } catch (error) {
+      fallbackDownload(pdf, filename);
+      done("Done — PDF downloaded with " + count + " video URLs.");
+    }
+  }
+
+  function fallbackDownload(pdf, filename) {
+    const blob = new Blob([pdf], { type: "application/pdf" });
     const link = document.createElement("a");
     link.href = URL.createObjectURL(blob);
-    link.download = "tiktok_" + username + "_video_urls.pdf";
+    link.download = filename;
     document.body.appendChild(link);
     link.click();
     setTimeout(() => {
       URL.revokeObjectURL(link.href);
       link.remove();
     }, 4000);
-    statusEl.textContent = "Done — PDF downloaded with " + urls.length + " video URLs.";
-    panel.querySelector("#ttve-stop").textContent = "Close";
-    panel.querySelector("#ttve-stop").onclick = () => panel.remove();
-    window.__tiktokUrlExporterRunning = false;
   }
 
   // ---- Minimal PDF writer (A4, clickable links, page footer) ----
@@ -206,7 +233,7 @@
     }
     pdf += "trailer\n<< /Size " + (objects.length + 1) + " /Root " + catalogId + " 0 R >>\n";
     pdf += "startxref\n" + xrefStart + "\n%%EOF";
-    return new Blob([pdf], { type: "application/pdf" });
+    return pdf;
   }
 
   function escapePdf(str) {
